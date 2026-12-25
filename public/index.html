@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf3e6" />
+  <meta name="color-scheme" content="light" />
+  <title data-i18n="title">聆听者 · Agora 企业方案讨论</title>
+  <script type="module" src="/i18n.mjs"></script>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <a href="/" class="mark" data-i18n-aria-label="home" aria-label="聆听者首页" data-i18n="mark">造</a>
+      <div>
+        <h1 data-i18n="brand">聆听者</h1>
+        <p data-i18n="team">声网 Hack Day · 来都来了</p>
+      </div>
+    </div>
+    <div class="pills" id="pills"></div>
+    <select id="uiLanguage" class="language-picker" aria-label="界面语言"></select>
+  </header>
+
+<!-- 大厅 -->
+  <main id="lobby">
+    <section class="hero">
+      <div class="hero-text">
+        <span class="badge" data-i18n="team">声网 Hack Day · 来都来了</span>
+        <h1 class="large-title" data-rich="headline">你们聊需求，<br />一起<mark>试出答案</mark>。</h1>
+        <p class="large-sub" data-i18n="intro">邀请客户进同一场语音会议。你们先聊，聆听者在旁听。等你们同意，再请 AI 加入，哪里不对，当场改、当场再试。</p>
+        <div class="cta-row">
+          <a class="btn primary big" href="/meeting.html?new=1" data-i18n="openMeeting">开始方案会</a>
+          <a class="btn big" href="#notesSection" data-i18n="notesTitle">整理会议纪要</a>
+        </div>
+        <button class="btn plain" id="btnBuilderHero" type="button" data-i18n="talkBuilder">和聆听者预演方案</button>
+      </div>
+      <img class="hero-art" src="/art/hero.webp" width="1100" height="829" data-i18n-alt="heroAlt" alt="戴着耳麦的复古电脑笑着接电话，一只橘猫趴在上面睡觉" />
+    </section>
+
+    <section class="try-hero" id="tryHero" hidden></section>
+
+    <section class="tile notes-section" id="notesSection">
+      <div class="notes-column">
+        <h2 data-i18n="notesHeading">整理方案简报</h2>
+        <p data-i18n="notesDesc">粘贴脱敏纪要，生成一份只给 SA 的草稿。</p>
+        <textarea class="field" id="notes" rows="5" maxlength="3000" data-i18n-placeholder="notesPh" placeholder="粘贴会议纪要"></textarea>
+        <div class="row">
+          <button type="button" class="chip" data-i18n-data-sample="example0" data-sample="" data-i18n="leadExample">跨区扩张</button>
+          <button type="button" class="chip" data-i18n-data-sample="example1" data-sample="" data-i18n="insuranceExample">技术评估</button>
+        </div>
+        <button type="button" class="btn primary big" id="btnBrief" data-i18n="solution.generate">整理方案简报</button>
+      </div>
+      <div id="notesSolution" aria-live="polite"></div>
+    </section>
+    <section class="tile feature">
+      <img class="tile-art" src="/art/meeting.webp" width="560" height="524" data-i18n-alt="meetAlt" alt="两个同事边喝咖啡边聊，旁边的小电脑在记需求清单"/>
+      <div class="tile-body">
+        <span class="badge yellow" data-i18n="featured">推荐</span>
+        <h2 data-rich="meetingPitch">同一场会，<mark>两种视角</mark>。</h2>
+        <p class="lead" data-i18n="meetingDesc">CEO 关心增长和成本，CTO 要知道现有架构怎么接、风险怎么控。聆听者把两边的要求整理在一起，给 SA 一句值得追问的问题。</p>
+        <ol class="flow">
+          <li data-i18n="meet1">明确业务目标</li>
+          <li data-i18n="meet2">梳理系统边界</li>
+          <li data-i18n="meet3">核实可行性</li>
+          <li data-i18n="meet4">约定验证步骤</li>
+        </ol>
+        <a class="btn primary big" href="/meeting.html?new=1" data-i18n="openMeeting">开始方案会</a>
+      </div>
+    </section>
+
+    <section class="entries" id="entries">
+      <article class="entry">
+        <h2 data-i18n="callTitle">会前 · 和聆听者预演</h2>
+        <p data-i18n="callDesc">说一句客户原话，先想清业务价值、技术依赖和下一步怎么问。客户想听具体效果时，再单独演示一段对话。</p>
+        <div class="row">
+          <button class="btn primary" id="btnBuilder" data-i18n="startCall">开始预演</button>
+          <button class="btn" id="btnNotes" data-i18n="buildConnect">用纪要做语音演示</button>
+        </div>
+      </article>
+      <article class="entry">
+        <h2 data-i18n="sampleHeading">对话演示 · 可选</h2>
+        <div id="voiceSample" class="voice-sample" hidden>
+          <button id="playSample" type="button" data-i18n-aria-label="play" aria-label="播放试听" aria-pressed="false"><span aria-hidden="true"></span></button>
+          <div class="sample-body">
+            <strong id="sampleLabel"></strong>
+            <div class="sample-meta" data-i18n="sampleMeta">英语课试听邀约</div>
+            <progress id="sampleProgress" data-i18n-aria-label="playProgress" aria-label="试听进度" value="0" max="1"></progress>
+          </div>
+          <button id="sampleTry" type="button" class="btn pill" hidden data-i18n="sampleTry">和小树通话</button>
+          <audio id="sampleAudio" preload="none"></audio>
+        </div>
+      </article>
+    </section>
+    <div class="section-head">
+      <h2 data-i18n="library">专项演示库</h2>
+      <p data-i18n="libraryDesc">按客户要验证的场景选一段体验。</p>
+    </div>
+    <div class="cards" id="cards"></div>
+
+  </main>
+
+  <!-- 通话中 -->
+  <main id="call" hidden>
+    <section class="line">
+      <div class="who">
+        <div class="avatar" id="avatar"><span id="avatarChar" data-i18n="mark">造</span><i class="ring" id="ring"></i></div>
+        <div class="who-text">
+          <div class="who-label" data-i18n="onLine">现在接电话的</div>
+          <div class="who-name" id="whoName" data-i18n="brand">聆听者</div>
+          <div class="who-meta" id="whoMeta" data-i18n="connecting">正在接通…</div>
+        </div>
+        <div class="who-state" id="whoState" data-i18n="joining">连接中</div>
+      </div>
+      <div class="transcript" id="transcript" aria-live="polite"></div>
+      <div class="controls">
+        <button class="round" id="btnMute" aria-pressed="false"><span class="disc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></span><span class="lbl" data-i18n="mute">静音</span></button>
+        <button class="round end" id="btnHangup"><span class="disc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg></span><span data-i18n="hang">挂断</span></button>
+      </div>
+    </section>
+
+    <aside class="forge">
+      <h3 data-i18n="progress">方案预演</h3>
+      <ol class="steps" id="steps">
+        <li data-step="talk" data-i18n="stepTalk">说需求</li>
+        <li data-step="built" data-i18n="stepBuilt">造好</li>
+        <li data-step="switched" data-i18n="stepSwitch">转接</li>
+        <li data-step="recall" data-i18n="stepEdit">可叫回改</li>
+      </ol>
+      <div class="cfg" id="cfg">
+        <p class="cfg-empty" data-i18n="emptyConfig">说说 CEO 或 CTO 的原话，让聆听者帮你找出下一步该验证什么。</p>
+      </div>
+      <div class="metric" id="metric" hidden></div>
+      <div class="actions" id="actions"></div>
+      <div class="saved" id="saved" hidden></div>
+      <section class="rec-box" id="callRecorder"></section>
+      <details class="log">
+        <summary data-i18n="events">过程记录</summary>
+        <ol id="log"></ol>
+      </details>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>window.process = window.process || { env: { NODE_ENV: 'production' } };</script>
+  <script src="/vendor/AgoraRTC.js"></script>
+  <script src="/vendor/agora-rtm.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

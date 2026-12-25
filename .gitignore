@@ -1,0 +1,9 @@
+.env
+.env.*.tmp
+.voice/
+.meetings/
+node_modules/
+public/vendor/cohub-board.mjs
+prompt-lab-out/
+tests/clips/
+*.log

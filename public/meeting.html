@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf3e6" />
+  <meta name="color-scheme" content="light" />
+  <title data-i18n="meetingTitle">聆听者 · 方案会</title>
+  <script type="module" src="/i18n.mjs"></script>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/whiteboard.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <a href="/" class="mark" data-i18n-aria-label="home" aria-label="聆听者首页" data-i18n="mark">造</a>
+      <div>
+        <h1 data-i18n="meetingHead">方案讨论</h1>
+        <p id="sub" data-i18n="sub">聆听者旁听，帮 SA 整理业务和技术要点</p>
+      </div>
+    </div>
+    <div class="pills"><span class="pill ok" id="statePill" data-i18n="joining">连接中</span></div>
+    <select id="uiLanguage" class="language-picker" aria-label="界面语言"></select>
+  </header>
+
+  <main>
+    <section id="entry" class="try-hero" hidden>
+      <h2 id="entryTitle" data-i18n="enterTitle">进会议</h2>
+      <p id="entryText" data-i18n="entryHint">需要麦克风，戴耳机效果最好</p>
+      <label id="meetingModeRow" class="room-locale" hidden>
+        <span data-i18n="solution.mode">讨论主题</span>
+        <select id="meetingMode" class="language-picker">
+          <option value="solution" data-i18n="solution.modeDefault">整体方案讨论</option>
+          <option value="demo" data-i18n="solution.modeDemo">专项坐席演示</option>
+        </select>
+      </label>
+      <label id="roomLanguageRow" class="room-locale" hidden>
+        <span data-i18n="roomLang">会议使用的语言</span>
+        <select id="roomLanguage" class="language-picker"></select>
+      </label>
+      <label id="translateRow" class="room-locale" hidden>
+        <span data-i18n="v2v.target">双语字幕</span>
+        <select id="translateTo" class="language-picker"></select>
+      </label>
+      <p id="translationHint" class="mt-sub" hidden data-i18n="v2v.hint">同传支持 SA 和两位来宾。各自选择发言语言，可选 Fish Audio 朗读译文。加入演示坐席时同传结束。</p>
+      <p id="gatewayError" role="alert" hidden data-i18n="relay.gateway">声网暂时无法进房，可以切换到备用语音。</p>
+      <p id="relayNotice" hidden data-i18n="relay.notice">备用语音 · Fish Audio 转写和朗读，Cohub 整理和对话</p>
+      <button class="btn primary big" id="btnEnter" data-i18n="enterRoom">进入会议</button>
+      <button class="btn plain" id="switchRoute" type="button" hidden></button>
+    </section>
+
+    <div class="mt" id="room" hidden>
+      <section class="mt-panel" id="whiteboard" aria-labelledby="boardTitle" hidden>
+        <div class="wb-head">
+          <h2 id="boardTitle" data-i18n="wb.title">共享白板</h2>
+          <span id="boardState" role="status"></span>
+          <button type="button" class="btn pill" id="hideBoard" data-i18n="wb.hide">收起</button>
+        </div>
+        <div class="wb-tools" role="group" data-i18n-aria-label="wb.title">
+          <button data-tool="select" aria-pressed="true" data-i18n="wb.select">选择</button>
+          <button id="newCard" data-i18n="wb.new">＋ 便签</button>
+          <button data-tool="pen" aria-pressed="false" data-i18n="wb.pen">画笔</button>
+          <button data-tool="arrow" aria-pressed="false" data-i18n="wb.arrow">箭头</button>
+          <button data-tool="erase" aria-pressed="false" data-i18n="wb.erase">橡皮</button>
+          <button id="fitBoard" data-i18n="wb.fit" hidden>看全图</button>
+          <button id="boardJson" data-i18n="wb.json" title="Cohub Board JSON" disabled>导出 JSON</button>
+          <button id="downloadBoard" data-i18n="wb.png">下载图片</button>
+        </div>
+        <div class="wb-stage">
+          <div id="boardCanvas" role="group" data-tool="select" data-i18n-aria-label="wb.title"></div>
+          <canvas id="boardFallback" width="1920" height="1200" data-tool="select" data-i18n-aria-label="wb.title" hidden></canvas>
+          <div id="boardEmpty"><strong data-i18n="wb.empty">聊聊想解决的问题</strong><span data-i18n="wb.start">AI 会把讨论画在这里，也可以先贴一张便签。</span></div>
+        </div>
+        <div class="wb-actions">
+          <span class="hint" id="boardHint"></span>
+          <button class="btn pill" id="pauseBoard"></button>
+          <button class="btn pill primary" id="useBoard" data-i18n="wb.use" hidden>将已确认内容带入 Agent</button>
+        </div>
+        <details id="boardIndex" hidden><summary data-i18n="wb.list">查看和编辑卡片</summary><div></div></details>
+        <dialog id="cardEditor" aria-labelledby="cardTitle">
+          <form id="boardForm">
+            <h2 id="cardTitle"></h2>
+            <textarea id="cardText" class="field" rows="3" maxlength="96" required data-i18n-aria-label="wb.text"></textarea>
+            <label id="confirmRow"><input type="checkbox" id="cardConfirmed"><span data-i18n="wb.confirm">确认为共识</span></label>
+            <p class="hint" id="cardHint"></p>
+            <div class="wb-actions">
+              <button id="cardRemove" class="btn plain" type="button"></button>
+              <button id="cardCancel" class="btn pill" type="button" data-i18n="wb.cancel">取消</button>
+              <button id="cardSave" class="btn pill primary" data-i18n="wb.save">保存</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+      <section class="mt-panel" id="roomCall">
+        <div class="wb-head">
+          <h2 data-i18n="inRoom">会议里</h2>
+          <button class="btn pill" type="button" id="openBoard" hidden aria-controls="whiteboard" data-i18n="wb.open">开启共享白板</button>
+        </div>
+        <p id="relayState" class="mt-sub" role="status" hidden></p>
+        <p class="mt-sub" id="listenCopy" data-i18n="listenHint">聊业务目标、现有系统和技术顾虑。聆听者在旁听，双语会议会同步显示译文。</p>
+        <div class="people" id="people"></div>
+        <div id="translationBar" hidden>
+          <strong id="translationStatus"></strong>
+          <label id="listenOption" hidden><input type="checkbox" id="listenLocal"><span data-i18n="v2v.speak">听对方译音 · Fish Audio</span></label>
+        </div>
+        <div class="caps" id="caps"><div class="cap empty" data-i18n="silentRoom">还没人说话。聆听者已经在听了。</div></div>
+        <div class="meeting-controls">
+          <button class="round" id="btnMute" aria-pressed="false"><span class="disc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></span><span class="lbl" data-i18n="mute">静音</span></button>
+          <button class="round end" id="btnLeave"><span class="disc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg></span><span data-i18n="leave">离开</span></button>
+        </div>
+        <section class="rec-box" id="meetingRecorder" hidden></section>
+        <div class="invite" id="invite" hidden>
+          <img id="inviteQr" data-i18n-alt="qrInvite" alt="邀请二维码" width="92" height="92" />
+          <div style="flex:1;min-width:0">
+            <button class="btn pill" type="button" id="copyInvite" data-i18n="review.copyInvite">复制邀请链接</button>
+            <div class="hint" style="margin:0 0 6px" data-i18n="inviteHint">同事扫码或打开链接就能进来，不需要口令</div>
+            <input id="inviteUrl" readonly data-i18n-aria-label="invite" aria-label="邀请链接" />
+          </div>
+        </div>
+      </section>
+
+      <aside class="mt-panel" id="sidePanel">
+        <section id="activeScene" class="coach" hidden>
+          <h2 id="activeName"></h2>
+          <p id="activeOpening"></p>
+          <p id="activeVoice" hidden></p>
+          <p id="cutStatus" role="status" hidden></p>
+          <p id="speakerReceipt" class="receipt" aria-live="polite"></p>
+          <div id="bookSources" aria-live="polite" hidden></div>
+          <div id="pauseControls" hidden>
+            <button class="btn primary" id="stepOut" type="button" data-i18n="review.out">先听我们聊</button>
+            <p class="hint" data-i18n="review.outHint">仅让演示 Agent 退场。你和客户留在通话里，聆听者继续记录。</p>
+          </div>
+          <button class="btn plain" id="toggleDemoMute" type="button" hidden aria-pressed="false"></button>
+          <p class="hint" id="demoMuteHint" hidden data-i18n="scene.muteAgentHint">静音只影响你和来宾听到的 Agent 声音，你们仍可继续对话。</p>
+        </section>
+        <section id="reviewPanel" class="coach" hidden>
+          <h2 id="reviewTitle"></h2>
+          <p id="reviewHint"></p>
+          <div id="reviewHost" hidden>
+            <p id="reviewStatus" role="status"></p>
+            <dl id="reviewDiff"></dl>
+            <p class="hint" id="reviewExample"></p>
+            <div class="row">
+              <button type="button" class="btn primary" id="bringBack"></button>
+              <button type="button" class="btn plain" id="editReview" data-i18n="review.edit">手动调整</button>
+            </div>
+          </div>
+        </section>
+        <section id="solutionPanel" hidden>
+          <h2 data-i18n="solution.heading">方案简报</h2>
+          <p class="mt-sub" id="privateHint" data-i18n="solution.private">仅 SA 可见 · 核对后可复制</p>
+          <label class="auto-invite" id="autoRow">
+            <input type="checkbox" id="autoInvite">
+            <span data-i18n="scene.auto">两人聊完、技能备好后自动加入</span>
+          </label>
+          <details id="sampleBox" hidden>
+            <summary data-i18n="sample.title">现场复刻我的声音</summary>
+            <p class="hint" data-i18n="sample.notice"></p>
+            <label class="hint" for="sampleLine" data-i18n="sample.read"></label>
+            <textarea class="field sample-line" id="sampleLine" rows="5" maxlength="420"></textarea>
+            <div class="row">
+              <button class="btn pill" type="button" id="sampleRec" data-i18n="sample.record"></button>
+              <button class="btn pill" type="button" id="sampleStop" hidden data-i18n="sample.stop"></button>
+              <button class="btn pill primary" type="button" id="sampleSend" hidden data-i18n="sample.send"></button>
+              <button class="btn plain" type="button" id="sampleClear" hidden data-i18n="sample.clear"></button>
+            </div>
+            <p id="sampleState" role="status"></p>
+            <audio id="sampleAudio" controls hidden></audio>
+          </details>
+          <section id="draftPreview" class="coach" hidden>
+            <strong id="roleName"></strong>
+            <p id="demoGoal"></p>
+            <p id="demoSkills"></p>
+            <p id="demoOpening"></p>
+            <p id="chosenSample" hidden data-i18n="sample.selected"></p>
+            <p id="joinCountdown" hidden></p>
+            <div class="row">
+              <button type="button" id="inviteDemo" class="btn primary" data-i18n="scene.join">让 Agent 加入会议</button>
+              <button type="button" id="editDemo" class="btn plain" data-i18n="scene.edit">调整设置</button>
+            </div>
+          </section>
+          <div id="liveSolution"></div>
+        </section>
+        <div id="guestPanel" hidden>
+          <h2 data-i18n="solution.discuss">方案讨论</h2>
+          <p data-i18n="solution.guest">请直接和 Agora SA 讨论目标和限制。会议内容由 AI 辅助整理。</p>
+        </div>
+        <details id="demoPanel" open>
+        <summary data-i18n="solution.optional">可选 · 验证一段对话</summary>
+        <h2 data-i18n="brief">对话演示设置</h2>
+        <p class="mt-sub" id="cardSub" data-i18n="briefHint">标错的地方可以直接改。你确认试听后，坐席才会加入。</p>
+        <div class="ready" id="ready" data-i18n="listening">还在听</div>
+        <section class="coach" id="coach" hidden>
+          <div class="coach-label" data-i18n="coach.private">聆听者建议 · 仅主持人可见</div>
+          <div id="coachPlan" aria-live="polite"></div>
+          <div id="coachSuggest" hidden>
+            <p id="suggestion"></p>
+            <button id="adopt" type="button" class="btn pill" data-i18n="coach.adopt">加进话术</button>
+          </div>
+          <button id="reviewTrial" type="button" class="btn primary pill" data-i18n="coach.review" hidden>检查开场白和声音</button>
+        </section>
+        <div class="brief" id="brief"></div>
+        <div id="hostActions" hidden>
+          <div class="form-group">
+            <label class="form-row"><span data-i18n="voice">声音</span><select id="voice"></select></label>
+            <label class="form-row"><span data-i18n="number">打给</span><input id="phone" inputmode="tel" autocomplete="tel" placeholder="+1 650 555 0123" /></label>
+          </div>
+          <p class="form-foot" id="outboundHint"></p>
+          <div class="form-actions">
+            <button class="btn primary big" id="btnDial" data-i18n="dial">确认并拨打</button>
+            <button class="btn big" id="btnTry" data-i18n="tryMeeting">先在会议里试听</button>
+          </div>
+        </div>
+        <div class="done" id="done" hidden></div>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/vendor/AgoraRTC.js"></script>
+  <script type="module" src="/meeting.js"></script>
+</body>
+</html>
